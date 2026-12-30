@@ -71,3 +71,8 @@ Replaces the single-screen form from section 5.
 - [x] 9.2 Add `LiquidSurface` and verify with tests that it keeps its volume, stays level, settles, is smooth and survives hard shaking
 - [x] 9.3 Rebuild the screens around the beer and verify every flow in the Simulator, including the look before iOS 26 and with Reduce Motion on
 - [ ] 9.4 Verify on an iPhone that tilt and movement feel natural **(hardware)**
+
+## 10. Create logos with AI
+
+- [x] 10.1 Offer Image Playground in the logo step when it is available, and verify that it builds and that other logo sources still work
+- [ ] 10.2 Create a logo on an iPhone, write it, and judge how well each style survives black and white **(hardware)**

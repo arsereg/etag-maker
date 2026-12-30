@@ -116,6 +116,10 @@ Replaces the shadcn-style cards at the user's request, after comparing three moc
 - **Buttons:** the main action is solid dark; others are Liquid Glass, or a frosted material before iOS 26.
 - **Font:** Gainsborough Serif in the app and on labels. "IBU" and "ABV" on labels use the system font, because the serif blurs at 13 px. The font is licensed to the user: the file can't be published with the source code.
 
+### Creating logos
+
+Apple's Image Playground sheet is the only built-in way to create images: `ImageCreator`, which let apps use their own screens, stopped working in iOS 27. The sheet starts from the beer's name and "simple bold logo with thick black lines on a plain white background", in the sketch style, because fine shading is lost at 1 bit. The result goes through the same conversion as any other logo.
+
 ### 9. Wizard and stored labels
 
 Added during implementation at the user's request.

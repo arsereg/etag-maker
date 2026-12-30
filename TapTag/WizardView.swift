@@ -115,6 +115,7 @@ private struct LogoControls: View {
     @Bindable var model: LabelModel
     @State private var isPickingPhoto = false
     @State private var isPickingFile = false
+    @State private var isCreatingImage = false
     @State private var photo: PhotosPickerItem?
 
     var body: some View {
@@ -123,6 +124,9 @@ private struct LogoControls: View {
                 Menu {
                     Button("Photo library", systemImage: "photo") { isPickingPhoto = true }
                     Button("Files", systemImage: "folder") { isPickingFile = true }
+                    if ImageCreation.isAvailable {
+                        Button("Create with AI", systemImage: "sparkles") { isCreatingImage = true }
+                    }
                 } label: {
                     Text(model.logo == nil ? "Choose logo" : "Replace")
                 }
@@ -148,6 +152,9 @@ private struct LogoControls: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .imageCreationSheet(isPresented: $isCreatingImage, beerName: model.details.trimmedName) { url in
+            model.setLogo(from: try? Data(contentsOf: url))
+        }
         .photosPicker(isPresented: $isPickingPhoto, selection: $photo, matching: .images)
         .onChange(of: photo) { _, item in
             guard let item else { return }

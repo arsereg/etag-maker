@@ -26,11 +26,19 @@ The app SHALL let the user enter a beer name, an IBU value and an alcohol percen
 - **THEN** the app shows an error next to that field and writing is unavailable
 
 ### Requirement: Logo selection
-The app SHALL let the user choose a logo or picture from the photo library or from the Files app, replace it, and remove it. The logo SHALL be optional.
+The app SHALL let the user choose a logo or picture from the photo library or from the Files app, or create one with Image Playground where the iPhone offers it, replace it, and remove it. The logo SHALL be optional.
 
 #### Scenario: Choose from photos
 - **WHEN** the user picks a picture from the photo library
 - **THEN** the picture appears in the label preview
+
+#### Scenario: Create a logo with AI
+- **WHEN** Apple Intelligence is available and the user creates an image in Image Playground
+- **THEN** the image becomes the logo, converted to black and white like any other
+
+#### Scenario: Apple Intelligence unavailable
+- **WHEN** the iPhone doesn't offer Image Playground
+- **THEN** the option to create a logo isn't shown
 
 #### Scenario: Remove the logo
 - **WHEN** the user removes the chosen logo
