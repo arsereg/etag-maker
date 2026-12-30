@@ -6,10 +6,11 @@ final class TapTagUITests: XCTestCase {
 
     override func setUp() async throws { continueAfterFailure = false }
 
-    private func launch(tag: String? = "success", reset: Bool = true) {
+    private func launch(tag: String? = "success", reset: Bool = true, extra: [String] = []) {
         app = XCUIApplication()
         app.launchArguments = reset ? ["-resetData", "YES"] : []
         if let tag { app.launchArguments += ["-simulateTag", tag] }
+        app.launchArguments += extra
         app.launch()
     }
 
@@ -191,6 +192,27 @@ final class TapTagUITests: XCTestCase {
         XCTAssertTrue(app.textFields["Beer name"].waitForExistence(timeout: 5))
         // An empty field reports its placeholder as its value, so check that it counts as empty.
         XCTAssertFalse(app.buttons["Next step"].isEnabled)
+    }
+
+    func testLogoDescription() {
+        launch(extra: ["-simulateImages", "YES"])
+        startLabel()
+        chooseLogo("Choose logo", from: "Create with AI")
+        let alert = app.alerts["What should the logo show?"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        XCTAssertFalse(alert.buttons["Create"].isEnabled)
+        alert.textFields.firstMatch.typeText("A bear on a bicycle")
+        attach("describe")
+        alert.buttons["Create"].tap()
+        let sent = "A bear on a bicycle + simple bold logo with thick black lines on a plain white background"
+        XCTAssertTrue(app.staticTexts[sent].waitForExistence(timeout: 5))
+        app.swipeDown(velocity: .fast)
+
+        // The description stays, so it can be changed for another try.
+        XCTAssertTrue(app.staticTexts[sent].waitForNonExistence(timeout: 5))
+        chooseLogo("Choose logo", from: "Create with AI")
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        XCTAssertEqual(alert.textFields.firstMatch.value as? String, "A bear on a bicycle")
     }
 
     func testPhotoLogo() {

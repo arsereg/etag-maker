@@ -75,4 +75,5 @@ Replaces the single-screen form from section 5.
 ## 10. Create logos with AI
 
 - [x] 10.1 Offer Image Playground in the logo step when it is available, and verify that it builds and that other logo sources still work
+- [x] 10.3 Ask for a description and add the black and white instructions to it, and verify both reach the sheet
 - [ ] 10.2 Create a logo on an iPhone, write it, and judge how well each style survives black and white **(hardware)**

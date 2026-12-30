@@ -32,6 +32,10 @@ The app SHALL let the user choose a logo or picture from the photo library or fr
 - **WHEN** the user picks a picture from the photo library
 - **THEN** the picture appears in the label preview
 
+#### Scenario: Describe a logo
+- **WHEN** the user chooses to create a logo and describes it in their own words
+- **THEN** Image Playground opens with that description plus instructions for a bold black and white look
+
 #### Scenario: Create a logo with AI
 - **WHEN** Apple Intelligence is available and the user creates an image in Image Playground
 - **THEN** the image becomes the logo, converted to black and white like any other

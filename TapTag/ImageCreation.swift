@@ -5,30 +5,54 @@ import SwiftUI
 enum ImageCreation {
     /// False on iPhones without Apple Intelligence, or where it is turned off.
     @MainActor static var isAvailable: Bool {
-        if #available(iOS 18.1, *) { ImagePlaygroundViewController.isAvailable } else { false }
+        #if DEBUG
+        if isSimulated { return true }
+        #endif
+        if #available(iOS 18.1, *) { return ImagePlaygroundViewController.isAvailable }
+        return false
     }
 
-    /// The description to start from. Flat shapes on white survive the conversion to black and white.
-    static func concepts(for beerName: String) -> [String] {
+    /// What the user asked for, plus a look that survives the conversion to black and white.
+    static func concepts(for description: String) -> [String] {
+        let description = description.trimmingCharacters(in: .whitespacesAndNewlines)
         let look = "simple bold logo with thick black lines on a plain white background"
-        return beerName.isEmpty ? [look] : [beerName, look]
+        return description.isEmpty ? [look] : [description, look]
     }
+
+    #if DEBUG
+    /// `-simulateImages YES` shows what would be sent to Image Playground, which the Simulator doesn't have.
+    static var isSimulated: Bool { UserDefaults.standard.bool(forKey: "simulateImages") }
+    #endif
 }
 
 extension View {
     func imageCreationSheet(
-        isPresented: Binding<Bool>, beerName: String, onCompletion: @escaping (URL) -> Void
+        isPresented: Binding<Bool>, description: String, onCompletion: @escaping (URL) -> Void
     ) -> some View {
-        modifier(ImageCreationSheet(isPresented: isPresented, beerName: beerName, onCompletion: onCompletion))
+        modifier(ImageCreationSheet(isPresented: isPresented, description: description, onCompletion: onCompletion))
     }
 }
 
 private struct ImageCreationSheet: ViewModifier {
     @Binding var isPresented: Bool
-    let beerName: String
+    let description: String
     let onCompletion: (URL) -> Void
 
     func body(content: Content) -> some View {
+        #if DEBUG
+        if ImageCreation.isSimulated {
+            content.sheet(isPresented: $isPresented) {
+                Text(ImageCreation.concepts(for: description).joined(separator: " + "))
+            }
+        } else {
+            playground(content)
+        }
+        #else
+        playground(content)
+        #endif
+    }
+
+    @ViewBuilder private func playground(_ content: Content) -> some View {
         if #available(iOS 27, *) {
             sheet(on: content)
                 .imagePlaygroundGenerationStyle(.sketch)
@@ -46,7 +70,7 @@ private struct ImageCreationSheet: ViewModifier {
     private func sheet(on content: Content) -> some View {
         content.imagePlaygroundSheet(
             isPresented: $isPresented,
-            concepts: ImageCreation.concepts(for: beerName).map { .text($0) },
+            concepts: ImageCreation.concepts(for: description).map { .text($0) },
             onCompletion: onCompletion
         )
     }
