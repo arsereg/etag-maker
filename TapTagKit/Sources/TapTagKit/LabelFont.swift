@@ -1,7 +1,7 @@
 import CoreText
 import Foundation
 
-/// Gainsborough Serif, or a standard font if its file is missing (see Resources/README.md), for beer names and numbers on labels, and for headings in the app.
+/// Gainsborough Serif, or a standard font if its file is missing (see Fonts/README.md), for beer names and numbers on labels, and for headings in the app.
 public enum LabelFont {
     public static let name = "GainsboroughSerif-Regular"
 
@@ -9,7 +9,7 @@ public enum LabelFont {
     @discardableResult public static func register() -> Bool { isRegistered }
 
     private static let isRegistered: Bool = {
-        guard let url = Bundle.module.url(forResource: "gainsborough-serif", withExtension: "otf", subdirectory: "Resources") else { return false }
+        guard let url = Bundle.module.url(forResource: "gainsborough-serif", withExtension: "otf", subdirectory: "Fonts") else { return false }
         return CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
     }()
 

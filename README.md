@@ -25,7 +25,7 @@ If contact is lost, move the phone a little and tap **Try again**. Thick or meta
 
 ## Font
 
-Headings and labels use Gainsborough Serif, a commercial font that isn't in this repository. If you have a license, put `gainsborough-serif.otf` in `TapTagKit/Sources/TapTagKit/Resources/`. Without it, the app uses a standard font.
+Headings and labels use Gainsborough Serif, a commercial font that isn't in this repository. If you have a license, put `gainsborough-serif.otf` in `TapTagKit/Sources/TapTagKit/Fonts/`. Without it, the app uses a standard font.
 
 ## Code
 

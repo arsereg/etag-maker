@@ -6,7 +6,7 @@ let package = Package(
     platforms: [.iOS(.v17), .macOS(.v14)],
     products: [.library(name: "TapTagKit", targets: ["TapTagKit"])],
     targets: [
-        .target(name: "TapTagKit", resources: [.copy("Resources")]),
+        .target(name: "TapTagKit", resources: [.copy("Fonts")]),
         .testTarget(
             name: "TapTagKitTests",
             dependencies: ["TapTagKit"],
