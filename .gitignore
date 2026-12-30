@@ -1,0 +1,14 @@
+.DS_Store
+.build/
+.swiftpm/
+DerivedData/
+build/
+xcuserdata/
+*.xcuserstate
+*.xcresult
+
+# Commercial font: its license forbids sharing it with source code
+*.otf
+*.ttf
+*.woff
+*.woff2

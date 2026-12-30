@@ -1,0 +1,472 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		AA1800000000000000000000 /* TapTagKit in Frameworks */ = {isa = PBXBuildFile; productRef = AA1700000000000000000000 /* TapTagKit */; };
+		AA2A00000000000000000000 /* TapTagKit in Frameworks */ = {isa = PBXBuildFile; productRef = AA2900000000000000000000 /* TapTagKit */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		AA1A00000000000000000000 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA0100000000000000000000 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA0A00000000000000000000;
+			remoteInfo = TapTag;
+		};
+		AA1C00000000000000000000 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA0100000000000000000000 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA0A00000000000000000000;
+			remoteInfo = TapTag;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		AA0400000000000000000000 /* TapTag.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TapTag.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0500000000000000000000 /* TapTagTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TapTagTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0600000000000000000000 /* TapTagUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TapTagUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		AA0700000000000000000000 /* TapTag */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TapTag;
+			sourceTree = "<group>";
+		};
+		AA0800000000000000000000 /* TapTagTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TapTagTests;
+			sourceTree = "<group>";
+		};
+		AA0900000000000000000000 /* TapTagUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TapTagUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AA0E00000000000000000000 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA1800000000000000000000 /* TapTagKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA1100000000000000000000 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA2A00000000000000000000 /* TapTagKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA1400000000000000000000 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		AA0200000000000000000000 = {
+			isa = PBXGroup;
+			children = (
+				AA0700000000000000000000 /* TapTag */,
+				AA0800000000000000000000 /* TapTagTests */,
+				AA0900000000000000000000 /* TapTagUITests */,
+				AA0300000000000000000000 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		AA0300000000000000000000 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AA0400000000000000000000 /* TapTag.app */,
+				AA0500000000000000000000 /* TapTagTests.xctest */,
+				AA0600000000000000000000 /* TapTagUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AA0A00000000000000000000 /* TapTag */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA2000000000000000000000 /* Build configuration list for PBXNativeTarget "TapTag" */;
+			buildPhases = (
+				AA0D00000000000000000000 /* Sources */,
+				AA0E00000000000000000000 /* Frameworks */,
+				AA0F00000000000000000000 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				AA0700000000000000000000 /* TapTag */,
+			);
+			name = TapTag;
+			packageProductDependencies = (
+				AA1700000000000000000000 /* TapTagKit */,
+			);
+			productName = TapTag;
+			productReference = AA0400000000000000000000 /* TapTag.app */;
+			productType = "com.apple.product-type.application";
+		};
+		AA0B00000000000000000000 /* TapTagTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA2300000000000000000000 /* Build configuration list for PBXNativeTarget "TapTagTests" */;
+			buildPhases = (
+				AA1000000000000000000000 /* Sources */,
+				AA1100000000000000000000 /* Frameworks */,
+				AA1200000000000000000000 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AA1900000000000000000000 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				AA0800000000000000000000 /* TapTagTests */,
+			);
+			name = TapTagTests;
+			packageProductDependencies = (
+				AA2900000000000000000000 /* TapTagKit */,
+			);
+			productName = TapTagTests;
+			productReference = AA0500000000000000000000 /* TapTagTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		AA0C00000000000000000000 /* TapTagUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA2600000000000000000000 /* Build configuration list for PBXNativeTarget "TapTagUITests" */;
+			buildPhases = (
+				AA1300000000000000000000 /* Sources */,
+				AA1400000000000000000000 /* Frameworks */,
+				AA1500000000000000000000 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AA1B00000000000000000000 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				AA0900000000000000000000 /* TapTagUITests */,
+			);
+			name = TapTagUITests;
+			packageProductDependencies = (
+			);
+			productName = TapTagUITests;
+			productReference = AA0600000000000000000000 /* TapTagUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AA0100000000000000000000 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2660;
+				TargetAttributes = {
+					AA0B00000000000000000000 = {
+						TestTargetID = AA0A00000000000000000000;
+					};
+					AA0C00000000000000000000 = {
+						TestTargetID = AA0A00000000000000000000;
+					};
+				};
+			};
+			buildConfigurationList = AA1D00000000000000000000 /* Build configuration list for PBXProject "TapTag" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = AA0200000000000000000000;
+			packageReferences = (
+				AA1600000000000000000000 /* XCLocalSwiftPackageReference "TapTagKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = AA0300000000000000000000 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AA0A00000000000000000000 /* TapTag */,
+				AA0B00000000000000000000 /* TapTagTests */,
+				AA0C00000000000000000000 /* TapTagUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AA0F00000000000000000000 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA1200000000000000000000 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA1500000000000000000000 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		AA0D00000000000000000000 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA1000000000000000000000 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA1300000000000000000000 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		AA1900000000000000000000 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AA0A00000000000000000000 /* TapTag */;
+			targetProxy = AA1A00000000000000000000 /* PBXContainerItemProxy */;
+		};
+		AA1B00000000000000000000 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AA0A00000000000000000000 /* TapTag */;
+			targetProxy = AA1C00000000000000000000 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		AA1E00000000000000000000 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = GBTG548GGS;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		AA1F00000000000000000000 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = GBTG548GGS;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		AA2100000000000000000000 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/TapTag.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ginomarin.taptag;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		AA2200000000000000000000 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/TapTag.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ginomarin.taptag;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		AA2400000000000000000000 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ginomarin.taptag.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TapTag.app/TapTag";
+			};
+			name = Debug;
+		};
+		AA2500000000000000000000 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ginomarin.taptag.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TapTag.app/TapTag";
+			};
+			name = Release;
+		};
+		AA2700000000000000000000 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ginomarin.taptag.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = TapTag;
+			};
+			name = Debug;
+		};
+		AA2800000000000000000000 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ginomarin.taptag.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = TapTag;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		AA1D00000000000000000000 /* Build configuration list for PBXProject "TapTag" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA1E00000000000000000000 /* Debug */,
+				AA1F00000000000000000000 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA2000000000000000000000 /* Build configuration list for PBXNativeTarget "TapTag" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA2100000000000000000000 /* Debug */,
+				AA2200000000000000000000 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA2300000000000000000000 /* Build configuration list for PBXNativeTarget "TapTagTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA2400000000000000000000 /* Debug */,
+				AA2500000000000000000000 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA2600000000000000000000 /* Build configuration list for PBXNativeTarget "TapTagUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA2700000000000000000000 /* Debug */,
+				AA2800000000000000000000 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		AA1600000000000000000000 /* XCLocalSwiftPackageReference "TapTagKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = TapTagKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		AA1700000000000000000000 /* TapTagKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TapTagKit;
+		};
+		AA2900000000000000000000 /* TapTagKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TapTagKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = AA0100000000000000000000 /* Project object */;
+}
