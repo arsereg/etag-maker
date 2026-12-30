@@ -69,5 +69,5 @@ Replaces the single-screen form from section 5.
 
 - [x] 9.1 Use Gainsborough Serif on labels and in the app, and verify the label reference images and that no text is clipped
 - [x] 9.2 Add `LiquidSurface` and verify with tests that it keeps its volume, stays level, settles, is smooth and survives hard shaking
-- [ ] 9.3 Rebuild the screens around the beer and verify every flow in the Simulator, including the look before iOS 26 and with Reduce Motion on
+- [x] 9.3 Rebuild the screens around the beer and verify every flow in the Simulator, including the look before iOS 26 and with Reduce Motion on
 - [ ] 9.4 Verify on an iPhone that tilt and movement feel natural **(hardware)**
