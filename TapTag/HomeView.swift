@@ -74,7 +74,11 @@ struct HomeView: View {
                         if label.id == model.labels.first?.id {
                             front(label, height: max(330, proxy.size.height - 24 - behind), bottomInset: bottomInset)
                         } else {
-                            Button { model.open(label) } label: { summary(label).frame(height: Self.slabHeight, alignment: .top) }
+                            Button { model.open(label) } label: {
+                                summary(label)
+                                    .frame(height: Self.slabHeight, alignment: .top)
+                                    .contentShape(Rectangle())
+                            }
                                 .buttonStyle(SlabButtonStyle())
                                 .background { Slab(depth: labels.count - 1 - index) }
                                 .stored(label)
@@ -110,7 +114,6 @@ struct HomeView: View {
         .padding(.horizontal, 26)
         .padding(.top, 28)
         .frame(maxWidth: .infinity, alignment: .top)
-        .contentShape(Rectangle())
     }
 
     /// The latest label, with room to show it and write it straight away.
@@ -151,16 +154,14 @@ struct HomeView: View {
 
     @ViewBuilder private func thumbnail(_ label: StoredLabel, scale: CGFloat) -> some View {
         if let bitmap = model.bitmaps[label.id] {
-            FramedLabel(bitmap: bitmap, scale: scale).padding(.vertical, 20)
+            FramedLabel(bitmap: bitmap, scale: scale).padding(.vertical, 20).accessibilityHidden(true)
         }
     }
 }
 
 private extension View {
     func stored(_ label: StoredLabel) -> some View {
-        accessibilityElement(children: .ignore)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityLabel(
+        accessibilityLabel(
                 ([label.details.trimmedName] + label.details.strengthParts + [label.writtenText]).joined(separator: ", ")
             )
             .accessibilityIdentifier("Stored label")
