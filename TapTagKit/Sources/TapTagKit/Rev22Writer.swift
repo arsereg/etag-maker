@@ -23,6 +23,8 @@ public struct WriterClock {
 public final class Rev22Writer {
     /// iOS ends a tag connection after about 20 s; stop before that.
     static let timeLimit: Duration = .seconds(17)
+    /// Long enough for any refresh, for a module that never reports being busy.
+    static let longestRefresh: Duration = .seconds(6)
     private static let chunkSize = 250
     private static let unlockKey: [UInt8] = [0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77]
 
@@ -80,12 +82,19 @@ public final class Rev22Writer {
         onProgress(.refreshing)
 
         step = .waitForRefresh
-        try await clock.sleep(.seconds(6))
+        let refreshStart = clock.now()
+        var wasBusy = false
         while true {
-            let reply = try await send([0x74, 0x9B, 0x00, 0x0F, 0x01])
-            // Anything but a clear "done" keeps polling until the time limit.
-            if Self.isOK(reply), reply.count >= 3, reply.first != 0x01 { return }
             try await clock.sleep(.milliseconds(200))
+            let reply = try await send([0x74, 0x9B, 0x00, 0x0F, 0x01])
+            // Anything but a clear answer keeps polling until the time limit.
+            guard Self.isOK(reply), reply.count >= 3 else { continue }
+            if reply.first == 0x01 {
+                wasBusy = true
+            } else if wasBusy || clock.now() - refreshStart >= Self.longestRefresh {
+                // "Not busy" only means "done" once the refresh was seen running.
+                return
+            }
         }
     }
 

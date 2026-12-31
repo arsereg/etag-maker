@@ -77,3 +77,37 @@ Replaces the single-screen form from section 5.
 - [x] 10.1 Offer Image Playground in the logo step when it is available, and verify that it builds and that other logo sources still work
 - [x] 10.3 Ask for a description and add the black and white instructions to it, and verify both reach the sheet
 - [ ] 10.2 Create a logo on an iPhone, write it, and judge how well each style survives black and white **(hardware)**
+
+## 11. Finish writes sooner
+
+- [x] 11.1 Poll during the refresh instead of after a fixed 6 s, and cover early finish, no busy report and lost contact with tests
+- [ ] 11.2 Compare the write time with the earlier 7.6 s, and verify the picture is complete and lasts **(hardware)**
+
+## 12. Save without writing
+
+- [x] 12.1 End the wizard at saving, with Done next to Write to tag, and verify that an unwritten label is kept
+- [x] 12.2 Offer Write to tag only on an open label, not on the home screen
+- [x] 12.3 Let labels scroll to the top of the screen, and fade content under the bar on the other screens
+- [x] 12.4 Add a negative option stored with each label, and verify that labels stored earlier still load
+
+## 13. More detailed beer
+
+- [x] 13.1 Draw textured foam, streams of fine bubbles and the glass's shading, and verify all flows and Reduce Motion
+- [ ] 13.2 Verify on an iPhone that it looks real and moves smoothly **(hardware)**
+
+## 14. App icon
+
+- [x] 14.1 Add an app icon, and verify that it is in the built app
+
+## 15. Browse and search
+
+- [x] 15.1 Open the label in the center of the stack, stop scrolling at each label and give haptic feedback, and verify in the Simulator
+- [x] 15.2 Search labels by name, and verify results, no match, and closing the search
+- [x] 15.3 Make scrolling cheap enough to be smooth, measured before and after with 14 labels
+- [x] 15.4 Verify on an iPhone that the scroll steps feel right and are smooth **(hardware)**
+
+## 16. Brewery and style
+
+- [x] 16.1 Add brewery and style to labels, below the logo, and verify that labels without them look exactly as before and earlier ones still load
+- [x] 16.2 Enter them in the name step with suggestions, show them on the home screen and search them, and verify in the Simulator
+- [ ] 16.3 Verify on a tag that the small text is readable **(hardware)**

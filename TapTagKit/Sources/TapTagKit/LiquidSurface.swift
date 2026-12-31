@@ -65,6 +65,13 @@ public struct LiquidSurface: Sendable {
         ))
     }
 
+    /// The sideways speed of the beer at `x`, positive to the right.
+    public func flow(at x: Double) -> Double {
+        let position = min(max(x, 0), 1) * Double(Self.columns)
+        let left = min(Int(position), Self.columns - 1)
+        return flow[left] + (flow[left + 1] - flow[left]) * (position - Double(left))
+    }
+
     /// How fast the surface is moving, from 0 when still.
     public var agitation: Double {
         (flow.reduce(0) { $0 + $1 * $1 } / Double(Self.columns)).squareRoot()

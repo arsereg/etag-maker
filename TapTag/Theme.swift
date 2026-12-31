@@ -5,6 +5,10 @@ enum Theme {
     static let background = Color(rgb(0x0B0603))
     static let foreground = Color(rgb(0xFFF6DD))
     static let foam = Color(rgb(0xFFF6DD))
+    /// Foam with beer still in it.
+    static let wetFoam = Color(rgb(0xEBCB8C))
+    /// The beer where the glass is thickest.
+    static let amber = Color(rgb(0xD97A06))
     /// Golden beer: light at the top and deeper at the bottom.
     static let beer = [Color(rgb(0xFFD65A)), Color(rgb(0xF09A12))]
     /// Text and main buttons on beer or foam.
@@ -147,9 +151,10 @@ struct BeerField: View {
     var error: String?
     var keyboard = UIKeyboardType.default
     var alignment = TextAlignment.leading
+    /// Holds the label of the field being typed in.
+    let focus: FocusState<String?>.Binding
     var focusesOnAppear = false
     var onSubmit: () -> Void = {}
-    @FocusState private var isFocused: Bool
 
     var body: some View {
         VStack(alignment: alignment == .center ? .center : .leading, spacing: 4) {
@@ -161,7 +166,7 @@ struct BeerField: View {
                 .keyboardType(keyboard)
                 .submitLabel(.next)
                 .onSubmit(onSubmit)
-                .focused($isFocused)
+                .focused(focus, equals: label)
                 .frame(minHeight: 56)
                 .accessibilityIdentifier(label)
                 .accessibilityHint(error ?? "")
@@ -177,9 +182,9 @@ struct BeerField: View {
         }
         .frame(maxWidth: .infinity, alignment: alignment == .center ? .center : .leading)
         .contentShape(Rectangle())
-        .onTapGesture { isFocused = true }
+        .onTapGesture { focus.wrappedValue = label }
         .inked()
-        .onAppear { if focusesOnAppear { isFocused = true } }
+        .onAppear { if focusesOnAppear { focus.wrappedValue = label } }
     }
 }
 
@@ -211,5 +216,22 @@ struct SegmentedToggle<Value: Hashable>: View {
         .padding(4)
         .glass(in: Capsule(), tint: .black.opacity(0.45))
         .animation(.snappy(duration: 0.25), value: selection)
+    }
+}
+
+extension View {
+    /// Fades out what scrolls past the top, behind the bar, instead of cutting it off.
+    func fadingTop() -> some View {
+        let height = 22.0
+        return contentMargins(.top, height, for: .scrollContent)
+            .mask {
+                VStack(spacing: 0) {
+                    LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: height)
+                    Color.black
+                }
+                // Below, the content goes on behind the buttons.
+                .padding(.bottom, -400)
+            }
+            .padding(.top, -height)
     }
 }

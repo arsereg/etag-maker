@@ -5,6 +5,7 @@ struct ContentView: View {
     let model: LabelModel
     @State private var beer = Beer()
     @State private var burstStart: Date?
+    @State private var hasDrained = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
 
@@ -25,7 +26,12 @@ struct ContentView: View {
         .font(Theme.text())
         .foregroundStyle(Theme.foreground)
         .environment(\.beer, beer)
-        .background { BeerBackground(beer: beer, burstStart: burstStart) }
+        .background { BeerBackground(beer: beer, burstStart: burstStart, isPaused: isStackShown && hasDrained) }
+        .task(id: isStackShown) {
+            hasDrained = false
+            guard isStackShown, (try? await Task.sleep(for: .seconds(1))) != nil else { return }
+            hasDrained = true
+        }
         .onChange(of: fill, initial: true) { beer.fill = fill }
         .onChange(of: model.writer.isBusy) { beer.isEnergetic = model.writer.isBusy }
         .onChange(of: reduceMotion, initial: true) { beer.isCalm = reduceMotion }
@@ -40,6 +46,8 @@ struct ContentView: View {
         .sensoryFeedback(.success, trigger: burstStart)
         .preferredColorScheme(.dark)
     }
+
+    private var isStackShown: Bool { model.screen == .home && !model.labels.isEmpty }
 
     /// Each step fills the glass further. While writing, the beer is the progress bar.
     private var fill: Beer.Fill {
@@ -109,7 +117,7 @@ struct FramedLabel: View {
 /// The wizard's progress, as one bar per step.
 struct StepIndicator: View {
     let current: Int
-    static let count = WizardStep.allCases.count + 1
+    static let count = WizardStep.allCases.count
 
     var body: some View {
         VStack(spacing: 7) {

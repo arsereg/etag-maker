@@ -34,6 +34,8 @@ public struct DraftStore {
         var draft = LabelDraft()
         draft.details = BeerDetails(
             name: defaults.string(forKey: "name") ?? "",
+            brewery: defaults.string(forKey: "brewery") ?? "",
+            style: defaults.string(forKey: "style") ?? "",
             ibuText: defaults.string(forKey: "ibu") ?? "",
             abvText: defaults.string(forKey: "abv") ?? ""
         )
@@ -46,6 +48,8 @@ public struct DraftStore {
 
     public func save(details: BeerDetails) {
         defaults.set(details.name, forKey: "name")
+        defaults.set(details.brewery, forKey: "brewery")
+        defaults.set(details.style, forKey: "style")
         defaults.set(details.ibuText, forKey: "ibu")
         defaults.set(details.abvText, forKey: "abv")
     }

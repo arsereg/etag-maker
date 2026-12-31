@@ -7,7 +7,7 @@ Lets the user describe a beer step by step, turns that description into a black/
 ## ADDED Requirements
 
 ### Requirement: Beer details entry
-The app SHALL let the user enter a beer name, an IBU value and an alcohol percentage. The name MUST be 1 to 40 characters after trimming whitespace. IBU MUST be blank or a whole number from 0 to 999. Alcohol percentage MUST be blank or a number from 0 to 99.9 with at most one decimal place, and MUST accept either a comma or a period as the decimal separator.
+The app SHALL let the user enter a beer name, a brewery, a style, an IBU value and an alcohol percentage. The name MUST be 1 to 40 characters after trimming whitespace. The brewery and the style MUST be blank or at most 30 characters. IBU MUST be blank or a whole number from 0 to 999. Alcohol percentage MUST be blank or a number from 0 to 99.9 with at most one decimal place, and MUST accept either a comma or a period as the decimal separator.
 
 #### Scenario: Valid details
 - **WHEN** the user enters the name "Hop Lantern", IBU "65" and alcohol "6.8"
@@ -60,7 +60,7 @@ The app SHALL generate a portrait label of exactly 176 pixels wide by 264 pixels
 - **THEN** the result is 176 × 264 pixels and contains only black and white pixels
 
 ### Requirement: Label content
-The label SHALL show the logo, the beer name, the IBU value marked "IBU" and the alcohol percentage marked "ABV". A blank IBU or alcohol value and its marking SHALL be left off. No content SHALL be clipped or overlap other content.
+The label SHALL show, from top to bottom, the logo, the brewery, the beer name, the style, the IBU value marked "IBU" and the alcohol percentage marked "ABV". A blank brewery, style, IBU or alcohol value SHALL be left off with its marking, and its space given to the rest. The name SHALL be the largest text. A brewery or style too long for one line SHALL be reduced in size, then cut off with "…". No content SHALL be clipped or overlap other content.
 
 #### Scenario: Full label
 - **WHEN** name, logo, IBU and alcohol are all provided
@@ -92,6 +92,13 @@ The app SHALL show a preview that updates as details change and that shows, pixe
 - **WHEN** a label is written successfully
 - **THEN** the module shows the same black and white pixels as the preview
 
+### Requirement: Negative option
+The app SHALL let the user turn a stored label into its negative, with black and white swapped across the whole label, and back. The choice SHALL be stored with that label and shown in its preview.
+
+#### Scenario: Negative on
+- **WHEN** the user turns on the negative option for a label and writes it
+- **THEN** the tag shows white content on black, and the label is still negative the next time it is opened
+
 ### Requirement: Flip option
 The app SHALL provide an option that rotates the written image by 180 degrees, without mirroring, so the label reads upright on a module mounted the other way up. The option SHALL be off by default, which suits the way the user mounts their modules. The app SHALL show whether the option is on and remember it between launches.
 
@@ -104,7 +111,7 @@ The app SHALL provide an option that rotates the written image by 180 degrees, w
 - **THEN** the flip option is still on
 
 ### Requirement: Step-by-step label creation
-The app SHALL guide the user through a new label in four steps: name, strength (IBU and alcohol), logo, and write. It SHALL show which step the user is on and let them go back without losing anything. Continuing SHALL be unavailable while the current step holds an invalid value. Strength and logo SHALL be skippable.
+The app SHALL guide the user through a new label in three steps: name (with brewery and style), strength (IBU and alcohol) and logo. It SHALL show which step the user is on and let them go back without losing anything. Continuing SHALL be unavailable while the current step holds an invalid value. Brewery, style, strength and logo SHALL be skippable. The app SHALL suggest breweries and styles used on stored labels.
 
 #### Scenario: Create a label
 - **WHEN** the user completes the name, strength and logo steps
@@ -119,7 +126,11 @@ The app SHALL guide the user through a new label in four steps: name, strength (
 - **THEN** all values entered so far are still there
 
 ### Requirement: Stored labels
-The app SHALL store a label when its logo step is completed, whether or not it is then written, and keep it until the user deletes it. The home screen SHALL show stored labels as a stack with the most recently used in front, each with its name and strength. The front label SHALL also show when it was last written and offer to write it directly. The user SHALL be able to write a stored label again without re-entering anything, edit it, and delete it after confirming.
+The app SHALL store a label when its logo step is completed, whether or not it is then written, and keep it until the user deletes it. The home screen SHALL show stored labels as a stack with the most recently used in front, each with its name and strength. Scrolling SHALL stop with a label in the center, with haptic feedback for each label passed. The label in the center SHALL also show its preview and when it was last written; the others SHALL be closed. The home screen SHALL open at the latest label, or at the one the user just left. Writing SHALL be offered only once a label is open. The user SHALL be able to write a stored label again without re-entering anything, edit it, and delete it after confirming.
+
+#### Scenario: Save without writing
+- **WHEN** the user saves a new label and taps Done instead of writing it
+- **THEN** the label is on the home screen, marked as not written yet
 
 #### Scenario: Rewrite a stored label
 - **WHEN** the user opens a stored label and starts a write
@@ -140,6 +151,28 @@ The app SHALL store a label when its logo step is completed, whether or not it i
 #### Scenario: Nothing stored
 - **WHEN** no labels are stored
 - **THEN** the home screen says so and offers to create one
+
+#### Scenario: Browse the labels
+- **WHEN** the user scrolls the stack and lets go between two labels
+- **THEN** it settles with the nearest label in the center, open with its preview, and the previous one is closed
+
+### Requirement: Labels from earlier versions
+Labels stored before brewery and style existed SHALL load unchanged and look the same.
+
+#### Scenario: Update the app
+- **WHEN** the app is updated with stored labels that have no brewery or style
+- **THEN** all of them are still there and look as before
+
+### Requirement: Search
+The home screen SHALL offer a search by beer name, brewery and style that updates while typing. A label SHALL match when these together have every word typed, ignoring capitals and accents. Results SHALL start with the most recently used, and SHALL be closed while the keyboard is open so that more fit.
+
+#### Scenario: Find a label
+- **WHEN** the user searches for "nandu"
+- **THEN** "Nandú Ámbar" is shown and labels without "nandu" are not
+
+#### Scenario: No match
+- **WHEN** nothing matches
+- **THEN** the app says that no beer matches
 
 ### Requirement: Unfinished label kept
 The app SHALL keep one unfinished new label, with its logo and step, when the user closes the wizard or the app. When the user next starts a new label, the app SHALL offer to continue it or start over.

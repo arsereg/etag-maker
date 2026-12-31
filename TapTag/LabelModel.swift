@@ -11,7 +11,7 @@ enum WizardStep: Int, CaseIterable {
 enum Screen: Equatable {
     case home
     case wizard(WizardStep)
-    /// A stored label. It is also the wizard's last step.
+    /// A stored label. The wizard ends here too, once it has stored the label.
     case label(UUID, fromWizard: Bool)
 }
 
@@ -26,6 +26,8 @@ final class LabelModel {
     /// Stored labels as they will be seen on the mounted tag.
     private(set) var bitmaps: [UUID: Bitmap]
     private(set) var storageError: String?
+    /// The label the home screen starts at: the last one opened, or nil for the latest.
+    private(set) var homeLabel: UUID?
 
     // The label in the wizard.
     var details = BeerDetails() {
@@ -110,7 +112,7 @@ final class LabelModel {
 
     var canContinue: Bool {
         switch screen {
-        case .wizard(.name): !details.trimmedName.isEmpty && details.nameError == nil
+        case .wizard(.name): details.isNameStepValid
         case .wizard(.strength): details.ibuError == nil && details.abvError == nil
         case .wizard(.logo): details.isValid
         default: false
@@ -179,13 +181,18 @@ final class LabelModel {
         logoError = nil
         storageError = nil
         hasUnsavedEdits = false
-        wizardBitmap = Self.render(details, logo, logoStyle)
+        wizardBitmap = renderWizard()
     }
 
     private func wizardChanged(saveDraft: () -> Void) {
         guard !isLoading else { return }
         if original == nil { saveDraft() } else { hasUnsavedEdits = true }
-        wizardBitmap = Self.render(details, logo, logoStyle)
+        wizardBitmap = renderWizard()
+    }
+
+    private func renderWizard() -> Bitmap {
+        let bitmap = Self.render(details, logo, logoStyle)
+        return original?.isNegative == true ? bitmap.inverted() : bitmap
     }
 
     private func storeLabel() {
@@ -200,6 +207,7 @@ final class LabelModel {
             hasDraft = false
         }
         writer.reset()
+        homeLabel = label.id
         go(to: .label(label.id, fromWizard: true))
     }
 
@@ -210,6 +218,7 @@ final class LabelModel {
     func open(_ label: StoredLabel) {
         writer.reset()
         storageError = nil
+        homeLabel = label.id
         go(to: .label(label.id, fromWizard: false))
     }
 
@@ -217,6 +226,23 @@ final class LabelModel {
         guard !writer.isBusy else { return }
         writer.reset()
         go(to: .home, forward: false)
+    }
+
+    /// Stores the label as white on black, or back. It keeps its place among the others.
+    func setNegative(_ isNegative: Bool, for label: StoredLabel) {
+        guard !writer.isBusy, let index = labels.firstIndex(where: { $0.id == label.id }) else { return }
+        var label = labels[index]
+        label.isNegative = isNegative
+        do {
+            try store.save(label)
+        } catch {
+            storageError = "The label couldn't be stored. Check that the iPhone has free space."
+            return
+        }
+        storageError = nil
+        writer.reset()
+        labels[index] = label
+        bitmaps[label.id] = label.render()
     }
 
     func delete(_ label: StoredLabel) {
@@ -227,6 +253,7 @@ final class LabelModel {
             storageError = "The label couldn't be deleted."
             return
         }
+        homeLabel = nil
         goHome()
         labels.removeAll { $0.id == label.id }
         bitmaps[label.id] = nil

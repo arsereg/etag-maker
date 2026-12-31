@@ -28,8 +28,9 @@ final class FakeTransport: TagTransport {
         self.reply = reply
     }
 
+    /// The first poll, command 50, finds the module busy.
     nonisolated static func ok(_ index: Int, _ command: Data) -> Data {
-        command[1] == 0x9B ? hex("00 90 00") : hex("90 00")
+        command[1] == 0x9B ? hex(index == 50 ? "01 90 00" : "00 90 00") : hex("90 00")
     }
 
     func send(_ command: Data) async throws -> Data {

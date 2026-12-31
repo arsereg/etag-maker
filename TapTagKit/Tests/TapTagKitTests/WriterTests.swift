@@ -26,7 +26,7 @@ struct WriterTests {
             chunks.append(hex("74 9A 00 0E FA") + frame[(index * 250)..<((index + 1) * 250)])
         }
         chunks.append(hex("74 9A 00 0E 0C") + frame[6500..<6512])
-        let refresh = ["74 99 00 0D 01 22", "74 9A 00 0E 01 F7", "74 99 00 0D 01 20", "74 9B 00 0F 01"].map(hex)
+        let refresh = ["74 99 00 0D 01 22", "74 9A 00 0E 01 F7", "74 99 00 0D 01 20", "74 9B 00 0F 01", "74 9B 00 0F 01"].map(hex)
         return setup + chunks + refresh
     }
 
@@ -41,8 +41,8 @@ struct WriterTests {
         let time = FakeTime(), transport = FakeTransport(time: time)
         try await Rev22Writer(transport: transport, clock: time.clock).write(frame)
         #expect(transport.sent == expected)
-        // 51 commands of 50 ms, plus pauses of 150 + 150 + 100 ms and 6 s.
-        #expect(time.now == .milliseconds(51 * 50 + 6400))
+        // 52 commands of 50 ms, plus pauses of 150 + 150 + 100 ms and 200 ms before each poll.
+        #expect(time.now == .milliseconds(52 * 50 + 400 + 2 * 200))
     }
 
     @Test func progressNeverGoesBack() async throws {
@@ -71,6 +71,30 @@ struct WriterTests {
         }
         try await Rev22Writer(transport: transport, clock: time.clock).write(frame)
         #expect(polls == 4)
+    }
+
+    @Test func finishesSoonAfterTheRefreshEnds() async throws {
+        let time = FakeTime()
+        var start: Duration?
+        let transport = FakeTransport(time: time) { _, command in
+            guard command[1] == 0x9B else { return hex("90 00") }
+            if start == nil { start = time.now }
+            return time.now - start! < .seconds(2) ? hex("01 90 00") : hex("00 90 00")
+        }
+        try await Rev22Writer(transport: transport, clock: time.clock).write(frame)
+        #expect(time.now - start! <= .milliseconds(2250))
+    }
+
+    @Test func waitsLongEnoughWhenBusyIsNeverReported() async throws {
+        let time = FakeTime()
+        var firstPoll: Duration?
+        let transport = FakeTransport(time: time) { _, command in
+            guard command[1] == 0x9B else { return hex("90 00") }
+            if firstPoll == nil { firstPoll = time.now }
+            return hex("00 90 00")
+        }
+        try await Rev22Writer(transport: transport, clock: time.clock).write(frame)
+        #expect(time.now - firstPoll! >= .milliseconds(5700))
     }
 
     @Test(arguments: [(0, WriteStep.unlock), (2, .reset), (4, .configure), (30, .sendImage), (47, .refresh)])

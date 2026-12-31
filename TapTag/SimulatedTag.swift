@@ -11,6 +11,7 @@ final class SimulatedTagReader: TagReader, TagTransport {
 
     private let scenario: Scenario
     private var sent = 0
+    private var polls = 0
 
     init(scenario: Scenario) { self.scenario = scenario }
 
@@ -35,7 +36,10 @@ final class SimulatedTagReader: TagReader, TagTransport {
         sent += 1
         if scenario == .lostContact, sent == 35 { throw CocoaError(.userCancelled) }
         let isPoll = command[command.startIndex + 1] == 0x9B
-        return Data(isPoll ? [scenario == .unconfirmed ? 1 : 0, 0x90, 0x00] : [0x90, 0x00])
+        guard isPoll else { return Data([0x90, 0x00]) }
+        polls += 1
+        // Busy for about 2 s.
+        return Data([scenario == .unconfirmed || polls < 10 ? 1 : 0, 0x90, 0x00])
     }
 }
 

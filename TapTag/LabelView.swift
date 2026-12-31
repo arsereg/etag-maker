@@ -10,33 +10,33 @@ struct LabelView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ZStack {
-                if fromWizard { StepIndicator(current: StepIndicator.count) }
-                HStack(spacing: 8) {
-                    IconButton(title: "All labels", systemImage: "chevron.left") { model.goHome() }
-                    Spacer()
-                    IconButton(title: "Edit", systemImage: "pencil") { model.edit(label) }
-                    IconButton(title: "Delete", systemImage: "trash") { isConfirmingDelete = true }
-                }
+            HStack(spacing: 8) {
+                IconButton(title: "All labels", systemImage: "chevron.left") { model.goHome() }
+                Spacer()
+                IconButton(title: "Edit", systemImage: "pencil") { model.edit(label) }
+                IconButton(title: "Delete", systemImage: "trash") { isConfirmingDelete = true }
             }
             .disabled(model.writer.isBusy)
             .bar()
             ScrollView {
                 VStack(spacing: 26) {
                     ScreenTitle(
-                        title: fromWizard ? "Ready to write" : label.details.trimmedName,
-                        subtitle: fromWizard ? "It's stored, so you can write it again any time." : label.writtenText
+                        title: fromWizard ? "Label saved" : label.details.trimmedName,
+                        subtitle: fromWizard ? "Write it to a tag now, or any time later." : label.writtenText
                     )
                     if let bitmap = model.bitmaps[label.id] { FramedLabel(bitmap: bitmap, scale: 1.34) }
-                    Toggle(isOn: $model.isFlipped) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(model.isFlipped ? "Flipped 180°" : "Flip 180°").font(Theme.text(.headline))
-                            Text("Turn on if the label comes out upside down.").font(Theme.text(.subheadline))
-                        }
-                        .inked()
+                    VStack(spacing: 18) {
+                        option(
+                            "Negative", detail: "White on black.",
+                            isOn: Binding { label.isNegative } set: { model.setNegative($0, for: label) }
+                        )
+                        .accessibilityIdentifier("Negative")
+                        option(
+                            model.isFlipped ? "Flipped 180°" : "Flip 180°",
+                            detail: "Turn on if the label comes out upside down.", isOn: $model.isFlipped
+                        )
+                        .accessibilityIdentifier("Flip")
                     }
-                    .tint(Theme.ink)
-                    .accessibilityIdentifier("Flip")
                     .disabled(model.writer.isBusy)
                 }
                 .padding(.horizontal, 24)
@@ -44,9 +44,10 @@ struct LabelView: View {
                 .padding(.bottom, 24)
             }
             .scrollIndicators(.hidden)
+            .fadingTop()
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            WritePanel(model: model, label: label)
+            WritePanel(model: model, label: label, showsDone: fromWizard)
         }
         .alert("Delete this label?", isPresented: $isConfirmingDelete) {
             Button("Delete label", role: .destructive) { model.delete(label) }
@@ -54,6 +55,17 @@ struct LabelView: View {
         } message: {
             Text("This can't be undone. Tags you've already written won't change.")
         }
+    }
+
+    private func option(_ title: String, detail: String, isOn: Binding<Bool>) -> some View {
+        Toggle(isOn: isOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(Theme.text(.headline))
+                Text(detail).font(Theme.text(.subheadline))
+            }
+            .inked()
+        }
+        .tint(Theme.ink)
     }
 }
 
@@ -67,6 +79,7 @@ extension StoredLabel {
 private struct WritePanel: View {
     let model: LabelModel
     let label: StoredLabel
+    let showsDone: Bool
 
     var body: some View {
         VStack(spacing: 12) {
@@ -74,11 +87,19 @@ private struct WritePanel: View {
                 Text(error).font(Theme.text(.subheadline)).foregroundStyle(Theme.destructive).statusCard()
             }
             if hasStatus { status.statusCard() }
-            Button(isRetry ? "Try again" : "Write to tag") {
-                if isRetry { model.writer.retry() } else { model.write(label) }
+            HStack(spacing: 12) {
+                if showsDone {
+                    Button("Done") { model.goHome() }
+                        .buttonStyle(GlassButtonStyle(minHeight: 62))
+                        .disabled(model.writer.isBusy)
+                        .opacity(model.writer.isBusy ? 0.4 : 1)
+                }
+                Button(isRetry ? "Try again" : "Write to tag") {
+                    if isRetry { model.writer.retry() } else { model.write(label) }
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(isRetry ? false : !model.canWrite)
             }
-            .buttonStyle(PrimaryButtonStyle())
-            .disabled(isRetry ? false : !model.canWrite)
         }
         .bar()
     }

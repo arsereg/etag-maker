@@ -10,16 +10,16 @@ You need an iPhone with iOS 17 or later, a version of Xcode that supports its iO
 2. In the TapTag target's Signing & Capabilities tab, choose your team. If the bundle identifier is taken, change it.
 3. Connect the iPhone, select it at the top of the window and press Run.
 
-In the Simulator you can create labels but not write them. To try a pretend write there, add the launch argument `-simulateTag success` (or `lostContact`, `unsupported`, `unconfirmed`, `cancelled`) to the scheme.
+In the Simulator you can create labels but not write them. To try a pretend write there, set the scheme's Run build configuration to Debug (it is Release, so that the app runs smoothly) and add the launch argument `-simulateTag success` (or `lostContact`, `unsupported`, `unconfirmed`, `cancelled`) to the scheme.
 
 ## Write a label
 
-1. Tap **New label** and follow the steps: name, strength, logo. Strength and logo can be skipped. Use **Line art** for flat logos and **Photo** for pictures.
-2. The finished label is stored. Turn on **Flip 180°** if labels come out upside down on your module.
+1. Tap **New label** and follow the steps: name, strength, logo. Only the name is needed; brewery, style, strength and logo can be left out. Use **Line art** for flat logos and **Photo** for pictures.
+2. The finished label is stored. Tap **Done** to write it another time. Turn on **Negative** for white on black, and **Flip 180°** if labels come out upside down on your module.
 3. Tap **Write to tag** and hold the top of the iPhone's back flat against the module's antenna.
 4. Keep still until the app says the label is written. The module has no battery, so it needs the phone for the whole refresh.
 
-To write a label again, tap it on the home screen. You can also edit or delete it there. If you leave the steps early, **New label** offers to continue where you stopped.
+To write a label again, scroll to it on the home screen or search for its name, brewery or style, and tap it. You can also edit or delete it there. If you leave the steps early, **New label** offers to continue where you stopped.
 
 If contact is lost, move the phone a little and tap **Try again**. Thick or metal cases can block NFC. **Show details** gives the step that failed.
 
