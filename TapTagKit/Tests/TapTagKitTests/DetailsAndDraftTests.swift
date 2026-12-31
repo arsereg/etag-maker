@@ -20,6 +20,14 @@ struct DetailsAndDraftTests {
         #expect(BeerDetails(name: String(repeating: "a", count: 41)).nameError != nil)
     }
 
+    @Test func breweryAndStyle() {
+        #expect(BeerDetails(name: "A", brewery: " North Pier ", style: "IPA").originParts == ["North Pier", "IPA"])
+        #expect(BeerDetails(name: "A", brewery: "  ").originParts.isEmpty && BeerDetails(name: "A", brewery: "  ").isValid)
+        let long = String(repeating: "a", count: 31)
+        #expect(BeerDetails(name: "A", brewery: long).breweryError != nil && !BeerDetails(name: "A", brewery: long).isValid)
+        #expect(BeerDetails(name: "A", style: long).styleError != nil && !BeerDetails(name: "A", style: long).isValid)
+    }
+
     @Test func blankNumbersAreFine() {
         let details = BeerDetails(name: "A", ibuText: " ", abvText: "")
         #expect(details.isValid && details.ibu == nil && details.abvTenths == nil)
@@ -68,7 +76,7 @@ struct DetailsAndDraftTests {
         let store = DraftStore(defaults: defaults, directory: directory)
         #expect(store.load().logo == nil && !store.load().isFlipped && store.load().logoStyle == .lineArt)
 
-        let details = BeerDetails(name: "Hop", ibuText: "65", abvText: "6,8")
+        let details = BeerDetails(name: "Hop", brewery: "North Pier", style: "IPA", ibuText: "65", abvText: "6,8")
         store.save(details: details)
         store.save(logoStyle: .photo)
         store.save(isFlipped: true)

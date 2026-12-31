@@ -36,6 +36,15 @@ struct LiquidTests {
         }
     }
 
+    @Test func flowsTowardTheLowSideAndStopsAtTheWalls() {
+        var surface = LiquidSurface(level: 1)
+        run(&surface, seconds: 0.1, force: .init(x: 0.2))
+        #expect(surface.flow(at: 0.5) > 0.01)
+        #expect(surface.flow(at: 0) == 0 && surface.flow(at: 1) == 0)
+        run(&surface, seconds: 10, force: .init(x: 0.2))
+        #expect(abs(surface.flow(at: 0.5)) < 0.001)
+    }
+
     @Test func largeTiltsLevelOff() {
         var surface = LiquidSurface(level: 1)
         run(&surface, seconds: 6, force: .init(x: sin(1.2), y: cos(1.2)))

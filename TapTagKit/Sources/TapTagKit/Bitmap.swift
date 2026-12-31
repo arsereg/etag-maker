@@ -24,6 +24,13 @@ public struct Bitmap: Equatable, Sendable {
         for row in y { for column in x { self[column, row] = true } }
     }
 
+    /// The same picture with black and white swapped.
+    public func inverted() -> Bitmap {
+        var copy = self
+        copy.black = black.map { !$0 }
+        return copy
+    }
+
     /// Black pixels of `other` are added at the given position.
     mutating func stamp(_ other: Bitmap, x: Int, y: Int) {
         for row in 0..<other.height {

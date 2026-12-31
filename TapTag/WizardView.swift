@@ -7,6 +7,7 @@ struct WizardView: View {
     @Bindable var model: LabelModel
     let step: WizardStep
     @State private var isConfirmingClose = false
+    @FocusState private var focus: String?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -33,6 +34,7 @@ struct WizardView: View {
             }
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
+            .fadingTop()
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 12) {
@@ -70,7 +72,7 @@ struct WizardView: View {
 
     private var subtitle: String {
         switch step {
-        case .name: "This is the biggest text on the label."
+        case .name: "Only the name is needed."
         case .strength: "Leave out anything you don't want on the label."
         case .logo: "A logo or picture, if you have one."
         }
@@ -87,26 +89,65 @@ struct WizardView: View {
     @ViewBuilder private var fields: some View {
         switch step {
         case .name:
-            BeerField(
-                label: "Beer name", placeholder: "Hop Lantern", text: $model.details.name,
-                error: model.details.nameError, focusesOnAppear: model.details.name.isEmpty,
-                onSubmit: { model.nextStep() }
-            )
+            VStack(alignment: .leading, spacing: 14) {
+                BeerField(
+                    label: "Beer name", placeholder: "Hop Lantern", text: $model.details.name,
+                    error: model.details.nameError, focus: $focus, focusesOnAppear: model.details.name.isEmpty,
+                    onSubmit: { focus = "Brewery" }
+                )
+                originField(
+                    "Brewery", placeholder: "North Pier Brewing", value: \.brewery, error: model.details.breweryError
+                ) { focus = "Style" }
+                originField(
+                    "Style", placeholder: "West Coast IPA", value: \.style, error: model.details.styleError
+                ) { model.nextStep() }
+            }
             .padding(.top, 14)
         case .strength:
             HStack(alignment: .top, spacing: 12) {
                 BeerField(
                     label: "IBU", placeholder: "65", text: $model.details.ibuText, size: 76, caption: "IBU",
-                    error: model.details.ibuError, keyboard: .numberPad, alignment: .center
+                    error: model.details.ibuError, keyboard: .numberPad, alignment: .center, focus: $focus
                 )
                 BeerField(
                     label: "Alcohol %", placeholder: "6.8", text: $model.details.abvText, size: 76,
-                    caption: "% alcohol", error: model.details.abvError, keyboard: .decimalPad, alignment: .center
+                    caption: "% alcohol", error: model.details.abvError, keyboard: .decimalPad, alignment: .center,
+                    focus: $focus
                 )
             }
             .padding(.top, 14)
         case .logo:
             LogoControls(model: model)
+        }
+    }
+
+    /// The brewery or the style, with those used before to choose from.
+    private func originField(
+        _ label: String, placeholder: String, value: WritableKeyPath<BeerDetails, String>, error: String?,
+        onSubmit: @escaping () -> Void
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            BeerField(
+                label: label, placeholder: placeholder, text: $model.details[dynamicMember: value], size: 30,
+                caption: label, error: error, focus: $focus, onSubmit: onSubmit
+            )
+            let suggestions = model.labels.suggestions(for: value, typed: model.details[keyPath: value])
+            if focus == label, !suggestions.isEmpty {
+                ScrollView(.horizontal) {
+                    HStack(spacing: 8) {
+                        ForEach(suggestions.prefix(6), id: \.self) { suggestion in
+                            Button(suggestion) {
+                                model.details[keyPath: value] = suggestion
+                                if label == "Brewery" { focus = "Style" }
+                            }
+                            .buttonStyle(GlassButtonStyle(minHeight: 44))
+                        }
+                    }
+                    .padding(.horizontal, 24)
+                }
+                .scrollIndicators(.hidden)
+                .padding(.horizontal, -24)
+            }
         }
     }
 }

@@ -4,13 +4,20 @@ import Foundation
 
 public struct LabelContent: Sendable {
     public var name: String
+    public var brewery: String
+    public var style: String
     public var ibu: Int?
     public var abvTenths: Int?
     public var logo: CGImage?
     public var logoStyle: LogoStyle
 
-    public init(name: String, ibu: Int?, abvTenths: Int?, logo: CGImage?, logoStyle: LogoStyle = .lineArt) {
+    public init(
+        name: String, brewery: String = "", style: String = "", ibu: Int?, abvTenths: Int?, logo: CGImage?,
+        logoStyle: LogoStyle = .lineArt
+    ) {
         self.name = name
+        self.brewery = brewery
+        self.style = style
         self.ibu = ibu
         self.abvTenths = abvTenths
         self.logo = logo
@@ -21,6 +28,8 @@ public struct LabelContent: Sendable {
     public init(details: BeerDetails, logo: CGImage?, logoStyle: LogoStyle) {
         self.init(
             name: String(details.trimmedName.prefix(BeerDetails.maxNameLength)),
+            brewery: details.brewery.trimmingCharacters(in: .whitespacesAndNewlines),
+            style: details.style.trimmingCharacters(in: .whitespacesAndNewlines),
             ibu: details.ibu, abvTenths: details.abvTenths, logo: logo, logoStyle: logoStyle
         )
     }
@@ -38,13 +47,16 @@ struct LabelLayout {
     }
 
     var logo: CGRect?
+    var brewery: CGRect?
     var name: CGRect?
+    var style: CGRect?
     var rule: CGRect?
     var stats: [CGRect] = []
     var nameLines: [Line] = []
+    var originLines: [Line] = []
     var statLines: [Line] = []
 
-    var areas: [CGRect] { [logo, name, rule].compactMap { $0 } + stats }
+    var areas: [CGRect] { [logo, brewery, name, style, rule].compactMap { $0 } + stats }
 }
 
 public enum LabelRenderer {
@@ -52,6 +64,8 @@ public enum LabelRenderer {
     private static let contentWidth = CGFloat(Panel.width) - 2 * margin
     private static let statsHeight: CGFloat = 48
     private static let maxNameLines = 3
+    /// For the brewery or the style.
+    private static let originHeight: CGFloat = 17
     /// Below this size, breaking inside a word beats shrinking further.
     private static let smallestUnbrokenSize = 12
 
@@ -63,7 +77,7 @@ public enum LabelRenderer {
         if let rule = layout.rule {
             context.cg.fill(CGRect(x: rule.minX, y: height - rule.maxY, width: rule.width, height: rule.height))
         }
-        for line in layout.nameLines + layout.statLines {
+        for line in layout.nameLines + layout.originLines + layout.statLines {
             context.cg.textPosition = CGPoint(x: line.baseline.x, y: height - line.baseline.y)
             CTLineDraw(line.line, context.cg)
         }
@@ -91,18 +105,34 @@ public enum LabelRenderer {
             bottom -= 6
         }
 
+        // The brewery, the name and the style go together. The logo gets the space above them.
         let hasLogo = content.logo != nil
-        if !content.name.isEmpty {
+        let breweryHeight = content.brewery.isEmpty ? 0 : originHeight
+        let styleHeight = content.style.isEmpty ? 0 : originHeight
+        let originHeights = breweryHeight + styleHeight
+        if !content.name.isEmpty || originHeights > 0 {
             let available = bottom - margin
+            // With more lines, a long name gives up some of its height to keep the logo large.
             let name = fitName(
-                content.name, maxSize: hasLogo ? 40 : 60, maxHeight: hasLogo ? 80 : available
+                content.name, maxSize: hasLogo ? 40 : 60,
+                maxHeight: hasLogo ? (originHeights > 0 ? 64 : 80) : available - originHeights
             )
-            let blockHeight = name.lineHeight * CGFloat(name.lines.count)
+            let nameHeight = name.lineHeight * CGFloat(name.lines.count)
+            let blockHeight = nameHeight + originHeights
             let top = hasLogo ? bottom - blockHeight : (margin + (available - blockHeight) / 2).rounded()
-            layout.name = CGRect(x: margin, y: top, width: contentWidth, height: blockHeight)
+            if breweryHeight > 0 {
+                layout.brewery = addOrigin(content.brewery.uppercased(), top: top, to: &layout)
+            }
+            let nameTop = top + breweryHeight
+            if !name.lines.isEmpty {
+                layout.name = CGRect(x: margin, y: nameTop, width: contentWidth, height: nameHeight)
+            }
             for (index, line) in name.lines.enumerated() {
-                let baseline = top + CGFloat(index) * name.lineHeight + name.ascent
+                let baseline = nameTop + CGFloat(index) * name.lineHeight + name.ascent
                 layout.nameLines.append(centered(line, in: margin...(margin + contentWidth), baseline: baseline))
+            }
+            if styleHeight > 0 {
+                layout.style = addOrigin(content.style, top: nameTop + nameHeight, to: &layout)
             }
             bottom = top - 6
         }
@@ -110,6 +140,20 @@ public enum LabelRenderer {
             layout.logo = CGRect(x: margin, y: margin, width: contentWidth, height: bottom - margin)
         }
         return layout
+    }
+
+    // MARK: Brewery and style
+
+    /// One small line. Long text shrinks a little, and is then cut off with "…".
+    private static func addOrigin(_ text: String, top: CGFloat, to layout: inout LabelLayout) -> CGRect {
+        var size: CGFloat = 14
+        while size > 11, width(makeLine(text, font: caption(size))) > contentWidth { size -= 1 }
+        let full = makeLine(text, font: caption(size))
+        let line = width(full) <= contentWidth ? full : CTLineCreateTruncatedLine(
+            full, Double(contentWidth), .end, makeLine("\u{2026}", font: caption(size))
+        ) ?? full
+        layout.originLines.append(centered(line, in: margin...(margin + contentWidth), baseline: top + 13))
+        return CGRect(x: margin, y: top, width: contentWidth, height: originHeight)
     }
 
     // MARK: IBU and ABV
@@ -130,7 +174,7 @@ public enum LabelRenderer {
                 makeLine(stat.value, font: font(size)), in: x...(x + columnWidth), baseline: top + 28
             ))
             layout.statLines.append(centered(
-                makeLine(stat.label, font: captionFont), in: x...(x + columnWidth), baseline: top + 45
+                makeLine(stat.label, font: caption(13)), in: x...(x + columnWidth), baseline: top + 45
             ))
         }
     }
@@ -181,8 +225,10 @@ public enum LabelRenderer {
 
     // MARK: Text helpers
 
-    /// The slab serif is hard to read this small, so units use the system font.
-    private static var captionFont: CTFont { CTFontCreateUIFontForLanguage(.emphasizedSystem, 13, nil)! }
+    /// The slab serif is hard to read this small, so small text uses the system font.
+    private static func caption(_ size: CGFloat) -> CTFont {
+        CTFontCreateUIFontForLanguage(.emphasizedSystem, size, nil)!
+    }
 
     private static func font(_ size: CGFloat) -> CTFont {
         LabelFont.make(size)

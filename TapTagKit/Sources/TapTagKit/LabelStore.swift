@@ -7,24 +7,49 @@ public struct StoredLabel: Identifiable {
     public var details: BeerDetails
     public var logo: CGImage?
     public var logoStyle: LogoStyle
+    /// White on black.
+    public var isNegative: Bool
     /// When it was last created, edited or written.
     public var usedAt: Date
     public var writtenAt: Date?
 
     public init(
-        id: UUID = UUID(), details: BeerDetails, logo: CGImage?, logoStyle: LogoStyle,
+        id: UUID = UUID(), details: BeerDetails, logo: CGImage?, logoStyle: LogoStyle, isNegative: Bool = false,
         usedAt: Date = .now, writtenAt: Date? = nil
     ) {
         self.id = id
         self.details = details
         self.logo = logo
         self.logoStyle = logoStyle
+        self.isNegative = isNegative
         self.usedAt = usedAt
         self.writtenAt = writtenAt
     }
 
     public func render() -> Bitmap {
-        LabelRenderer.render(LabelContent(details: details, logo: logo, logoStyle: logoStyle))
+        let bitmap = LabelRenderer.render(LabelContent(details: details, logo: logo, logoStyle: logoStyle))
+        return isNegative ? bitmap.inverted() : bitmap
+    }
+}
+
+extension [StoredLabel] {
+    /// The labels with every word of the query in their name, brewery or style, in the same order.
+    /// Capitals and accents don't matter.
+    public func matching(_ query: String) -> [StoredLabel] {
+        let words = query.split(whereSeparator: \.isWhitespace)
+        return filter { label in
+            let text = ([label.details.name] + label.details.originParts).joined(separator: "\n")
+            return words.allSatisfy { text.localizedStandardContains($0) }
+        }
+    }
+
+    /// Values used before that contain what is typed so far, in the order of the labels.
+    public func suggestions(for value: KeyPath<BeerDetails, String>, typed: String) -> [String] {
+        let typed = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        var seen: Set<String> = [typed.lowercased()]
+        return map { $0.details[keyPath: value].trimmingCharacters(in: .whitespacesAndNewlines) }.filter {
+            !$0.isEmpty && (typed.isEmpty || $0.localizedStandardContains(typed)) && seen.insert($0.lowercased()).inserted
+        }
     }
 }
 
@@ -33,6 +58,8 @@ public struct LabelStore {
     private struct Record: Codable {
         var details: BeerDetails
         var logoStyle: LogoStyle
+        /// Missing from labels stored by earlier versions.
+        var isNegative: Bool?
         var usedAt: Date
         var writtenAt: Date?
     }
@@ -54,7 +81,8 @@ public struct LabelStore {
             return StoredLabel(
                 id: id, details: record.details,
                 logo: (try? Data(contentsOf: logoURL(id))).flatMap(Logo.decode),
-                logoStyle: record.logoStyle, usedAt: record.usedAt, writtenAt: record.writtenAt
+                logoStyle: record.logoStyle, isNegative: record.isNegative ?? false,
+                usedAt: record.usedAt, writtenAt: record.writtenAt
             )
         }
         .sorted { $0.usedAt > $1.usedAt }
@@ -70,7 +98,8 @@ public struct LabelStore {
             try files.removeItem(at: logoURL(label.id))
         }
         let record = Record(
-            details: label.details, logoStyle: label.logoStyle, usedAt: label.usedAt, writtenAt: label.writtenAt
+            details: label.details, logoStyle: label.logoStyle, isNegative: label.isNegative,
+            usedAt: label.usedAt, writtenAt: label.writtenAt
         )
         try JSONEncoder().encode(record).write(to: recordURL(label.id), options: .atomic)
     }

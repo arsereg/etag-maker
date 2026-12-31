@@ -21,7 +21,8 @@ final class TransportTests: XCTestCase {
             } else {
                 XCTAssertEqual(apdu.data, Data(bytes[5...]))
             }
-            return Data(bytes[1] == 0x9B ? [0x00, 0x90, 0x00] : [0x90, 0x00])
+            // Busy at the first poll, done at the second.
+            return Data(bytes[1] == 0x9B ? [count == 51 ? 0x01 : 0x00, 0x90, 0x00] : [0x90, 0x00])
         }
     }
 
@@ -30,7 +31,7 @@ final class TransportTests: XCTestCase {
         let clock = WriterClock(now: { .zero }, sleep: { _ in })
         try await Rev22Writer(transport: transport, clock: clock)
             .write(FramePacker.pack(Bitmap(width: Panel.width, height: Panel.height), flipped: false))
-        XCTAssertEqual(transport.count, 51)
+        XCTAssertEqual(transport.count, 52)
     }
 
     func testRejectsBrokenCommand() {

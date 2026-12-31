@@ -41,6 +41,51 @@ struct LabelStoreTests {
         #expect(store.load().map(\.id) == [new.id])
     }
 
+    @Test func negativeSwapsEveryPixelAndIsKept() throws {
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = LabelStore(directory: directory)
+        var label = label("Hop", usedAt: 1)
+        let plain = label.render()
+        label.isNegative = true
+        try store.save(label)
+        let negative = try #require(store.load().first).render()
+        #expect((0..<264).allSatisfy { y in (0..<176).allSatisfy { x in negative[x, y] != plain[x, y] } })
+        #expect(negative.inverted() == plain)
+    }
+
+    @Test func searchesNames() {
+        let labels = [label("Hop Lantern", usedAt: 3), label("Nandú Ámbar", usedAt: 2), label("Hop Garden", usedAt: 1)]
+        func names(_ query: String) -> [String] { labels.matching(query).map(\.details.name) }
+        #expect(names("  ") == labels.map(\.details.name))
+        #expect(names("hop") == ["Hop Lantern", "Hop Garden"])
+        #expect(names("lan hop ") == ["Hop Lantern"])
+        #expect(names("nandu ambar") == ["Nandú Ámbar"])
+        #expect(names("65").isEmpty)
+    }
+
+    @Test func searchesAndSuggestsBreweriesAndStyles() {
+        var labels = [label("Hop Lantern", usedAt: 4), label("Dark Harbor", usedAt: 3), label("Fog", usedAt: 2), label("Old", usedAt: 1)]
+        (labels[0].details.brewery, labels[0].details.style) = ("North Pier", "West Coast IPA")
+        (labels[1].details.brewery, labels[1].details.style) = ("Cervecería Sur", "Stout")
+        (labels[2].details.brewery, labels[2].details.style) = ("north pier ", "Hazy IPA")
+        #expect(labels.matching("ipa").map(\.details.name) == ["Hop Lantern", "Fog"])
+        #expect(labels.matching("pier fog").map(\.details.name) == ["Fog"])
+        #expect(labels.suggestions(for: \.brewery, typed: "") == ["North Pier", "Cervecería Sur"])
+        #expect(labels.suggestions(for: \.brewery, typed: "cerveceria") == ["Cervecería Sur"])
+        #expect(labels.suggestions(for: \.brewery, typed: "North Pier").isEmpty)
+        #expect(labels.suggestions(for: \.style, typed: "ipa") == ["West Coast IPA", "Hazy IPA"])
+    }
+
+    @Test func readsLabelsFromBeforeNegatives() throws {
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let id = UUID(), folder = directory.appending(path: id.uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let record = #"{"details":{"name":"Old","ibuText":"65","abvText":"6.8"},"logoStyle":"lineArt","usedAt":1}"#
+        try Data(record.utf8).write(to: folder.appending(path: "label.json"))
+        let label = try #require(LabelStore(directory: directory).load().first)
+        #expect(label.id == id && label.details.name == "Old" && !label.isNegative)
+    }
+
     @Test func skipsUnreadableLabels() throws {
         defer { try? FileManager.default.removeItem(at: directory) }
         let store = LabelStore(directory: directory)

@@ -99,7 +99,7 @@ final class ControllerTests {
         reader.emit(.detected([tag(working)]))
         await settle(controller)
         #expect(controller.state == .succeeded)
-        #expect(working.sent.count == 51)
+        #expect(working.sent.count == 52)
     }
 
     @Test func connectionFailure() async {

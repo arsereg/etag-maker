@@ -100,6 +100,13 @@ struct LabelTests {
         ("long-name", .init(name: "Barrel Aged Imperial Stout with Vanilla!", ibu: 999, abvTenths: 999, logo: sampleLogo)),
         ("long-word", .init(name: String(repeating: "W", count: 40), ibu: 5, abvTenths: 5, logo: sampleLogo)),
         ("photo", .init(name: "Ñandú Ámbar", ibu: 20, abvTenths: 45, logo: sampleLogo, logoStyle: .photo)),
+        ("origin", .init(name: "Hop Lantern", brewery: "North Pier Brewing", style: "West Coast IPA", ibu: 65, abvTenths: 68, logo: sampleLogo)),
+        ("origin-no-logo", .init(name: "Hop Lantern", brewery: "North Pier Brewing", style: "West Coast IPA", ibu: 65, abvTenths: 68, logo: nil)),
+        ("style-only", .init(name: "Hop", style: "Jalapeño Gose", ibu: 5, abvTenths: 45, logo: sampleLogo)),
+        ("long-origin", .init(
+            name: "Barrel Aged Imperial Stout with Vanilla!", brewery: "Wild Mountain Brewing Company W",
+            style: "Double Dry Hopped New England", ibu: 999, abvTenths: 999, logo: sampleLogo
+        )),
     ]
 
     @Test(arguments: cases.indices) func matchesReference(index: Int) throws {
@@ -142,6 +149,11 @@ struct LabelTests {
         for line in layout.nameLines {
             #expect(layout.name!.insetBy(dx: -1.5, dy: -1).contains(ink(line)))
         }
+        for line in layout.originLines {
+            #expect([layout.brewery, layout.style].contains { $0?.insetBy(dx: -1.5, dy: -1).contains(ink(line)) == true })
+        }
+        #expect(layout.originLines.count == [content.brewery, content.style].filter { !$0.isEmpty }.count)
+        if let logo = layout.logo { #expect(logo.height >= 70 && logo.minY == 8, "The logo is first and stays large") }
         for line in layout.statLines {
             #expect(layout.stats.contains { $0.insetBy(dx: -1.5, dy: -1).contains(ink(line)) })
         }

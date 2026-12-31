@@ -3,18 +3,37 @@ import Foundation
 /// Beer details as typed, with their validation.
 public struct BeerDetails: Equatable, Codable, Sendable {
     public static let maxNameLength = 40
+    public static let maxOriginLength = 30
 
     public var name: String
+    public var brewery: String
+    /// Such as "West Coast IPA".
+    public var style: String
     public var ibuText: String
     public var abvText: String
 
-    public init(name: String = "", ibuText: String = "", abvText: String = "") {
+    public init(name: String = "", brewery: String = "", style: String = "", ibuText: String = "", abvText: String = "") {
         self.name = name
+        self.brewery = brewery
+        self.style = style
         self.ibuText = ibuText
         self.abvText = abvText
     }
 
-    public var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        name = try values.decode(String.self, forKey: .name)
+        // Missing from labels stored by earlier versions.
+        brewery = try values.decodeIfPresent(String.self, forKey: .brewery) ?? ""
+        style = try values.decodeIfPresent(String.self, forKey: .style) ?? ""
+        ibuText = try values.decode(String.self, forKey: .ibuText)
+        abvText = try values.decode(String.self, forKey: .abvText)
+    }
+
+    public var trimmedName: String { trimmed(name) }
+
+    /// The brewery and the style, without blank ones.
+    public var originParts: [String] { [trimmed(brewery), trimmed(style)].filter { !$0.isEmpty } }
 
     /// The IBU value, or nil when blank or invalid.
     public var ibu: Int? {
@@ -41,6 +60,9 @@ public struct BeerDetails: Equatable, Codable, Sendable {
         trimmedName.count > Self.maxNameLength ? "Use \(Self.maxNameLength) characters or fewer." : nil
     }
 
+    public var breweryError: String? { originError(brewery) }
+    public var styleError: String? { originError(style) }
+
     public var ibuError: String? {
         isBlank(ibuText) || ibu != nil ? nil : "Enter a whole number from 0 to 999."
     }
@@ -50,8 +72,19 @@ public struct BeerDetails: Equatable, Codable, Sendable {
     }
 
     public var isValid: Bool {
-        !trimmedName.isEmpty && nameError == nil && ibuError == nil && abvError == nil
+        isNameStepValid && ibuError == nil && abvError == nil
     }
+
+    /// Whether the name, brewery and style are fine.
+    public var isNameStepValid: Bool {
+        !trimmedName.isEmpty && nameError == nil && breweryError == nil && styleError == nil
+    }
+
+    private func originError(_ text: String) -> String? {
+        trimmed(text).count > Self.maxOriginLength ? "Use \(Self.maxOriginLength) characters or fewer." : nil
+    }
+
+    private func trimmed(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     private func isBlank(_ text: String) -> Bool { text.trimmingCharacters(in: .whitespaces).isEmpty }
 }

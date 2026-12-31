@@ -94,14 +94,16 @@ Every reply must end in `90 00`. "Set `r`" means `74 99 00 0D 01 r`, then `74 9A
 | Border, sensor | set `3C` = `01`; set `18` = `80` | |
 | RAM cursor | set `4E` = `00`; set `4F` = `27 01` | 100 ms |
 | Image | `74 99 00 0D 01 24`, then 27 × `74 9A 00 0E <len>` + up to 250 bytes | |
-| Refresh | set `22` = `F7`, then `74 99 00 0D 01 20` | 6 s |
+| Refresh | set `22` = `F7`, then `74 99 00 0D 01 20` | 200 ms |
 | Poll | `74 9B 00 0F 01` until the first byte isn't `01` | 200 ms between polls |
 
 These are S2's values. S1 confirms the commands but sets the controller up differently (software reset, rows 0–263 counting up, refresh `C7`). S2's version is used, and is confirmed on our hardware (see Context). S1's is the fallback.
 
 ### 7. Time budget and failures
 
-The writer has a 17 s deadline from connection and fails with "refresh not confirmed" when it passes, before iOS ends the session with a vaguer error. The first real write took 7.6 s from start to confirmed refresh, which leaves more than 9 s to spare.
+S2 waits a fixed 6 s before its first poll. On our hardware the picture is finished well before that, so the writer polls from the start and stops as soon as the module changes from busy to not busy. A module that never reports being busy still gets the full 6 s, so an early "not busy" can't end a write while the screen is refreshing.
+
+The writer has a 17 s deadline from connection and fails with "refresh not confirmed" when it passes, before iOS ends the session with a vaguer error. The first real write, with the fixed 6 s wait, took 7.6 s from start to confirmed refresh, which leaves more than 9 s to spare. With polling, a real write on an iPhone took about 4 s and completed normally (timed by the user, by eye).
 
 The writer throws a typed error holding the step, the kind (contact lost, unexpected reply, refresh not confirmed) and the last reply. Losing contact during the refresh is a failure, never a success. Commands aren't retried individually, since repeating a data chunk could shift the image; a retry starts over.
 
@@ -109,9 +111,11 @@ The writer throws a typed error holding the step, the kind (contact lost, unexpe
 
 Replaces the shadcn-style cards at the user's request, after comparing three mockups.
 
-- **Look:** golden beer on near-black. Home is a stack of slabs with the latest label in front. Each wizard step fills the glass further, and while writing, the beer level is the progress bar. The beer is always golden: a color per beer was tried and dropped, because it never reaches the black and white label.
+- **Look:** golden beer on near-black. Home is a stack of slabs with the latest label in front. The one in the center opens to show its preview. Each wizard step fills the glass further, and while writing, the beer level is the progress bar. The beer is always golden: a color per beer was tried and dropped, because it never reaches the black and white label.
 - **Physics:** `LiquidSurface` simulates shallow water in 96 columns, driven by Core Motion's gravity plus 30% of the phone's movement. It keeps the volume constant, follows small tilts exactly and levels off on large ones. A slosh dies out in about 1.5 s; livelier settings felt exaggerated. A real fluid simulation would cost far more for a surface that looks the same.
 - **Smoothness:** 960 steps a second, a Catmull–Rom curve between columns, and up to 120 frames a second. A test fails if the surface has visible corners.
+- **Foam and bubbles:** the foam is a texture of thousands of tiny bubbles, made once at launch, cut into 24 slices that lean with the surface, and fading into the beer. Sloshing thickens it for a few seconds. Bubbles are mostly specks under 2 points that rise in fine streams, grow on the way up and drift with the beer. Larger bubbles with drawn outlines were tried and looked like a cartoon. The slabs on the home screen stay plain: several fizzing beers at once were too busy.
+- **Scrolling the stack:** every label takes the same 160 points of scrolling, and only the drawing moves: a slab closes exactly as much as the next one opens. Changing real heights while scrolling would make the content jump. The slabs and the module are pictures made once, which lean with the phone and are otherwise only moved; only those near the screen exist, and the beer's simulation pauses behind them. Drawing live wavy edges with shadows took 98% of a processor core while scrolling 14 labels in the Simulator, against 19% now, and stuttered on an iPhone. Xcode's Run uses the Release configuration for the same reason. Search and the new label button sit at the bottom right, within reach and off the names.
 - **Legibility:** text is drawn light, then recolored dark wherever the beer covers it (`inked()`).
 - **Buttons:** the main action is solid dark; others are Liquid Glass, or a frosted material before iOS 26.
 - **Font:** Gainsborough Serif in the app and on labels. "IBU" and "ABV" on labels use the system font, because the serif blurs at 13 px. The font is licensed to the user: the file can't be published with the source code.
@@ -124,7 +128,7 @@ Apple's Image Playground sheet is the only built-in way to create images: `Image
 
 Added during implementation at the user's request.
 
-- **Screens:** home (stored labels), wizard (name, strength, logo) and label (preview, flip, write, edit, delete). The label screen doubles as the wizard's fourth step, so a new label and a stored one are written the same way. The model holds the current screen as an enum.
+- **Screens:** home (stored labels), wizard (name, strength, logo) and label (preview, flip, write, edit, delete). The wizard ends on the label screen, so a new label and a stored one are written the same way. Writing isn't a wizard step: the label is already stored, and Done leaves it for later. The model holds the current screen as an enum.
 - **When a label is stored:** on leaving the logo step, before writing, so a failed write loses nothing.
 - **Storage:** one folder per label in Application Support, with `label.json` and `logo.png` (at most 1,024 px on its long side). A personal collection doesn't justify a database. Unreadable folders are skipped, not deleted.
 - **Unfinished label:** kept in `UserDefaults` plus one logo file. Edits to a stored label aren't kept until finished.
